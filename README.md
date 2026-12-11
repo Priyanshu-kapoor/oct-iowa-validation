@@ -5,6 +5,8 @@
 *Eye 10372, foveal B-scan. Solid lines: OCTA-500 ground truth. Dashed lines: the Iowa Reference Algorithms (OCTExplorer 5.0.0b).
 On the right half, IOWA's BMEIS boundary (blue) leaves the bright band and climbs into the outer nuclear layer.*
 
+**60-second explainer video:** [assets/oct_iowa_explainer.mp4](assets/oct_iowa_explainer.mp4). Submission pictures: [method](assets/photo2_method.png), [results](assets/photo3_results.png).
+
 The Iowa Reference Algorithms (OCTExplorer) are a widely used tool for finding retinal layers in OCT scans. This project
 measures, layer by layer, how closely they follow the hand-corrected ground truth of the public OCTA-500 dataset, and shows
 where they fail.
