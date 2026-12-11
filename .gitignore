@@ -8,3 +8,8 @@ __pycache__/
 .claude/
 report/IOWA_vs_GT_report.docx
 ~$*
+.env
+.env.*
+.venv/
+venv/
+*.tmp
