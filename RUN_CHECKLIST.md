@@ -1,6 +1,6 @@
 # IOWA run checklist (35 runs, batches of 10)
 
-Status (read from the result files): 29 of 31 Default runs done (run 1 = pilot 10301, runs 2-31 = the 30 eyes). Still missing: 10340, 10343.
+Status: all 31 Default runs done (run 1 = pilot 10301, runs 2-31 = the 30 eyes); 10340 and 10343 were run after this file was last generated.
 Cyst runs 32-35 (side experiment): optional, not done.
 
 Per run, in OCTExplorer 5.0.0b: drag the .mhd (NOT the .raw) onto the window (or File > Open image); check the status bar voxel
@@ -33,8 +33,8 @@ Progress and time estimate at any moment:  `python -I week2\scripts\watch_and_sc
 | [x] done | 12 | 10330 normal | `mhd\10330_147-167.mhd` | 157 | Default |
 | [x] done | 13 | 10334 normal | `mhd\10334_143-163.mhd` | 153 | Default |
 | [x] done | 14 | 10317 diseased | `mhd\10317_202-222.mhd` | 212 | Default |
-| [ ] NOT DONE | 15 | 10340 normal | `mhd\10340_145-165.mhd` | 155 | Default |
-| [ ] NOT DONE | 16 | 10343 normal | `mhd\10343_152-172.mhd` | 162 | Default |
+| [x] done | 15 | 10340 normal | `mhd\10340_145-165.mhd` | 155 | Default |
+| [x] done | 16 | 10343 normal | `mhd\10343_152-172.mhd` | 162 | Default |
 | [x] done | 17 | 10325 diseased | `mhd\10325_123-143.mhd` | 133 | Default |
 | [x] done | 18 | 10356 normal | `mhd\10356_142-162.mhd` | 152 | Default |
 | [x] done | 19 | 10357 normal | `mhd\10357_148-168.mhd` | 158 | Default |
