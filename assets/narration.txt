@@ -1,0 +1,8 @@
+Does a standard retina tool measure every layer correctly? We checked.
+An O C T scan is a cross-section of the retina. Six boundaries split it into layers, and doctors track each layer's thickness.
+O C T Explorer finds these boundaries automatically. We measured the gap between its lines and hand-corrected ground truth, at every point.
+The tool is operated through its window, so a Python script, written with Claude Code, clicked through it like a person. Seventy-eight eyes. Over twenty-three thousand scans.
+The good news: total retinal thickness is almost exact. For the median eye, the error is under one pixel.
+But one inner boundary, B M E I S, often goes wrong. Here, the tool's line climbs into the wrong layer.
+It happens in thirty-two of seventy-eight normal eyes, and total thickness hides it.
+So check layer by layer before trusting the numbers. Every result can be re-checked from the repo in thirty seconds.

@@ -1,4 +1,4 @@
-"""Render the 60 s explainer video (assets/oct_iowa_explainer.mp4). Usage: python assets/make_video.py . assets/oct_iowa_explainer.mp4"""
+"""Render the explainer video frames. Usage: python assets/make_video.py . out.mp4 [--durations d1,...,d8]. Narration: assets/narration.txt, Kokoro TTS voice af_heart (Apache-2.0), mixed in with ffmpeg."""
 import csv
 import subprocess
 import sys
@@ -222,6 +222,9 @@ def s_end(fig, t, d):
 
 
 SCENES = [(5, s_title), (8, s_layers), (8, s_compare), (9, s_scale), (8, s_good), (8, s_bad), (7, s_count), (7, s_end)]
+if "--durations" in sys.argv:   # stretch scenes to fit the narration
+    _d = [float(x) for x in sys.argv[sys.argv.index("--durations") + 1].split(",")]
+    SCENES = [(max(d0, d1), fn) for (d0, fn), d1 in zip(SCENES, _d)]
 
 if __name__ == "__main__":
     total = sum(d for d, _ in SCENES)
@@ -230,7 +233,7 @@ if __name__ == "__main__":
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
          "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     for si, (d, fn) in enumerate(SCENES):
-        times = [d * 0.75] if STILLS else [i / FPS for i in range(int(d * FPS))]
+        times = [d * 0.75] if STILLS else [i / FPS for i in range(int(round(d * FPS)))]
         for t in times:
             fig = new_fig(); fn(fig, t, d)
             fig.canvas.draw()
