@@ -1,12 +1,76 @@
-# Validation of IOWA layer segmentation against the OCTA-500 ground truth
+# Does the Iowa retina segmenter agree with hand-corrected ground truth? An independent audit on OCTA-500
 
-This project compares the retinal layer boundaries found by the Iowa Reference Algorithms (OCTExplorer 5.0.0b) with the layer
-boundaries supplied as ground truth with the OCTA-500 dataset. The comparison uses 30 B-scans from 30 different eyes of the 3 mm
-OCT scans, of which 21 look normal and 9 look diseased. The aim is to measure how closely IOWA follows the ground truth for each
-boundary, each layer and the total retinal thickness, and to show where it fails, in particular in eyes with cysts or swelling.
-All 30 images have been segmented and scored; the scripts, tables, figures and reports are in this folder.
+![IOWA (dashed) vs ground truth (solid) on eye 10372: the blue BMEIS line jumps up into the outer nuclear layer on the right](week3/figures/ppt/rep_bmeis_10372_overlay.png)
 
-## Study design
+*Eye 10372, foveal B-scan. Solid lines: OCTA-500 ground truth. Dashed lines: the Iowa Reference Algorithms (OCTExplorer 5.0.0b).
+On the right half, IOWA's BMEIS boundary (blue) leaves the bright band and climbs into the outer nuclear layer.*
+
+The Iowa Reference Algorithms (OCTExplorer) are a widely used tool for finding retinal layers in OCT scans. This project
+measures, layer by layer, how closely they follow the hand-corrected ground truth of the public OCTA-500 dataset, and shows
+where they fail.
+
+## Results at a glance
+
+| | What was segmented | Result |
+|---|---|---|
+| **Week 3: full volumes** | 78 normal eyes, every B-scan (23,712 B-scans, 7.2 million A-scans) | Whole-retina thickness is right: median RMSE **2.89 µm** [IQR 2.75–3.12] across eyes, less than one depth pixel (3.125 µm). But in **32 of 78 normal eyes (41%)** a layer next to the BMEIS boundary is off by more than 20 µm RMSE. In 23 eyes IOWA puts BMEIS more than 31 µm above the ground truth on average, and in no eye that far below. |
+| **Week 2: 30 images** | 1 B-scan from each of 30 eyes (21 normal-looking, 9 with cysts or swelling) | Median all-boundary RMSE **8.7 µm** in normal-looking eyes vs **28.7 µm** in diseased-looking eyes. In normal-looking eyes the top (ILM) and bottom (OB_RPE) boundaries have a median RMSE of about 3 µm; the inner boundaries carry the errors. |
+
+The takeaway: a total-thickness check alone would say IOWA works. A per-layer check shows that in a large minority of
+normal eyes the photoreceptor boundary (BMEIS) is misplaced, so per-layer thickness numbers from IOWA need checking. (The
+OCTA-500 ground truth was started from an older IOWA version and then corrected by hand, so if anything these numbers flatter IOWA.)
+
+![Per-eye thickness RMSE for all 15 boundary pairs, 78 eyes](week3/figures/ppt/pair_by_eye_rmse.png)
+
+*Each column is one eye (sorted by whole-retina error), each row a pair of boundaries. The boxed rows involve BMEIS: about 30
+eyes light up there, while the whole-retina row (ILM-OB_RPE) stays pale.*
+
+## Try it in 30 seconds (no dataset or OCTExplorer needed)
+
+The boundaries of every scored B-scan are committed in `outlines/`, and the per-eye week-3 results in `week3/tables/`. This
+script re-scores them with the project's own scoring code and checks every value against the saved tables:
+
+```
+git clone https://github.com/Priyanshu-kapoor/oct-iowa-validation.git
+cd oct-iowa-validation
+python -m pip install numpy scipy
+python demo/reproduce_scores.py
+```
+
+It prints the boundary RMSE per group for the 30 images and the week-3 summary, ends with `All values match the saved tables.`
+and exits with code 0 (code 1 on any mismatch).
+
+## Features
+
+- **Per-boundary, per-layer and per-pair scoring**: RMSE of the 6 boundaries, Dice of the 5 layers, and thickness RMSE, bias and
+  MAE for all 15 boundary pairs, per eye, reported as median [IQR] across eyes so a few bad eyes cannot hide or inflate the result.
+- **Hands-free runs of a GUI-only tool (week 3)**: OCTExplorer is driven through its graphical interface, so a Python script (pywinauto) operated its
+  window exactly as a person would: open the volume, check the voxel size in the status bar, run the pre- and final segmentation
+  with `Configuration-Default.json`, answer the pop-ups (screenshotting each one), and close. It resumes after a stop, detects
+  stalls, and stops itself if three eyes in a row fail at the same step. It segmented 78 full volumes in 6.6 hours of compute
+  (median 300 s per eye). The script runs only on the Windows machine with OCTExplorer installed and is not part of this repository.
+- **Method checks**: the scoring code reproduces an earlier result for eye 10301, a 21-scan and a 61-scan volume of the same eye are
+  compared, and the error is measured by distance from the volume edge.
+- **Outputs a reader can check**: every number in the reports comes from a CSV in `tables/` or `week3/tables/`; outline-only
+  boundary images, en-face thickness maps, overlays of the worst images, and Word reports built from those tables.
+
+## How it was built (with Claude)
+
+Priyanshu Kapoor set the research question and gave the directions at each step (the dataset and eyes, what to score, which
+failures to look into). The project was built with Claude Code as the coding agent, which planned the implementation and wrote
+the code from those directions: the eye selection, the volume writer, the scoring and thickness code, the result watcher, the
+OCTExplorer automation, the statistics, the figures and the Word reports. The working rules were kept in project instruction
+files for the agent, for example that every number in a report must come from a saved table and that the original data is
+never modified.
+
+## Stack
+
+Python 3.13 (numpy, scipy, matplotlib, opencv-python, python-docx), pywinauto for the GUI automation, OCTExplorer 5.0.0b (Iowa
+Reference Algorithms) on Windows, the OCTA-500 dataset (3 mm OCT scans), Claude Code.
+
+## The 30-image study in detail (week 2)
+
+### Study design
 
 - **Eyes.** The 30 eyes are taken from eyes 10301-10400 of OCTA-500 (eyes 10333 and 10388 are the same scan stored twice and are not
   used). No diagnosis table exists for these eyes, so the grouping is a visual judgement: 21 eyes are normal-looking and 9 show
@@ -26,7 +90,7 @@ All 30 images have been segmented and scored; the scripts, tables, figures and r
 - **Method checks.** The scoring code reproduces an earlier IOWA-versus-ground-truth result for eye 10301 (B-scans 120-180). A pilot
   run on eye 10301 compares a 21-scan with a 61-scan volume on the same B-scan.
 
-## Repository layout
+### Repository layout
 
 | Folder or file | Content |
 |---|---|
@@ -38,23 +102,24 @@ All 30 images have been segmented and scored; the scripts, tables, figures and r
 | `outlines/` | Outline-only exports of the boundaries (ground truth and IOWA) per scored B-scan: PNG, `.npy`, `.csv` |
 | `maps/` | Topographic (en-face) thickness and depth maps and 3D surfaces, with `.npy` data |
 | `report/` | Word reports generated from the tables and figures |
-| `manual_batch_pages/` | Page images of the batch-processing chapter of the IOWA 3.8.0 user manual, consulted when checking for a batch mode |
+| `week3/` | Week 3: scripts, tables and figures of the 78 full-volume normal eyes (`week3/figures/ppt/facts.md` explains every number) |
+| `demo/reproduce_scores.py` | Clean-clone check: re-scores the committed boundaries and checks them against the saved tables |
 | `RUN_CHECKLIST.md` | The list of IOWA runs with the file to open, the scored B-scan and the configuration for each |
 
-## Requirements and data
+### Requirements and data
 
 - Windows with PowerShell, Python 3.13. The scripts import `numpy`, `scipy`, `matplotlib`, `opencv-python` (`cv2`) and `python-docx`
-  (`docx`); the rest is the Python standard library. The results were produced with numpy 2.3.1, scipy 1.16.0, matplotlib 3.10.6,
+  (`docx`), listed in `requirements.txt`; the rest is the Python standard library. The results were produced with numpy 2.3.1, scipy 1.16.0, matplotlib 3.10.6,
   opencv-python 5.0.0.93 and python-docx 1.2.0.
 
   ```
-  python -m pip install numpy scipy matplotlib opencv-python python-docx
+  python -m pip install -r requirements.txt
   ```
 
 - Neither the OCTA-500 data nor the IOWA software is included. The OCTA-500 images and labels are obtained from the dataset
   providers, and OCTExplorer from The University of Iowa Research Foundation, each under its own terms.
-- The scripts expect the following layout under one project root. The root is set by the constant `ROOT` in `scripts/w2common.py`
-  (default `C:\octa500`); change it if the project is located elsewhere. Commands below are run from the project root.
+- The scripts expect the following layout under one project root. The root is the constant `ROOT` in `scripts/w2common.py`
+  (default `C:\octa500`); set the environment variable `OCTA500_ROOT` to use another folder. Commands below are run from the project root.
 
   ```
   <ROOT>/OCTA_3mm/OCT/<eye>/<n>.bmp     B-scans of OCTA-500, 304 per eye, numbered from 1 (eyes 10301-10400)
@@ -63,9 +128,10 @@ All 30 images have been segmented and scored; the scripts, tables, figures and r
   <ROOT>/mhd/                           volumes for OCTExplorer and, beside them, the IOWA result files
   <ROOT>/mhd_cyst/<eye>/                volumes and results of the optional Cyst-configuration runs
   <ROOT>/week2/                         this folder (scripts/, tables/, figures/, ...)
+  <ROOT>/week3/                         the week3/ folder of this repository (its scripts import <ROOT>/week2/scripts)
   ```
 
-## Reproducing the results
+### Reproducing the results
 
 1. **Selection and volumes.**
 
@@ -127,7 +193,7 @@ All 30 images have been segmented and scored; the scripts, tables, figures and r
 
 All scripts update their tables in place, keyed by eye, B-scan and configuration, so they can be run again safely.
 
-## Scripts
+### Scripts
 
 All scripts are in `scripts/` and are run as `python -I week2/scripts/<script>`.
 
@@ -154,15 +220,7 @@ All scripts are in `scripts/` and are run as `python -I week2/scripts/<script>`.
 | `build_report_part1.py` | Builds Part 1 of the report (boundary error, layer overlap, thickness, worst images) | `report/IOWA_vs_GT_report_Part1.docx` |
 | `build_report_part2.py` | Builds Part 2 of the report (outline export, topographic maps, run time) | `report/IOWA_vs_GT_report_Part2.docx` |
 
-## Results
-
-The reports in `report/` give the results: the error of each boundary, the overlap and thickness of each layer, the three worst
-diseased-looking and normal-looking images, the outline files, the maps and the run time. In short, in normal-looking eyes the top
-surface and the lowest boundary agree closely with the ground truth, the inner boundaries carry the larger errors, errors are
-larger in diseased-looking eyes, and normal-looking eyes also show large errors at the foveal pit. All numbers are in `tables/` and in the
-reports.
-
-## Notes and limitations
+### Notes and limitations
 
 - The grouping into normal-looking and diseased-looking eyes is a visual judgement, not a clinical diagnosis. The two groups are also
   scored on different kinds of B-scan (foveal pit and most abnormal B-scan).
@@ -178,6 +236,27 @@ reports.
   cover part of the scan. The full 3 x 3 mm map needs a run of all 304 B-scans.
 - One scanner and one dataset (OCTA-500, 3 mm scans); one B-scan per eye.
 
+## Week 3 in detail (78 full volumes)
+
+All 78 normal eyes of OCTA-500's 3 mm set (eyes 10301-10400; 10388 is a byte-identical copy of 10333 and is left out) were
+segmented as full 304-B-scan volumes with `Configuration-Default.json` and no manual editing, then scored A-scan by A-scan.
+`week3/figures/ppt/facts.md` explains every figure and number, which figures are per eye and which pool across eyes, and how the
+three representative eyes (typical, BMEIS failure, worst) were chosen by rule.
+
+```
+python -I week3/scripts/ppt_figures.py         # loads the IOWA results and GT, writes the week-3 figures and tables
+python -I week3/scripts/per_eye_analysis.py    # per-eye pairwise errors, median [IQR] across eyes, representative eyes
+```
+
+These two need `week3/progress.csv`, the IOWA results in `week3/outputs/<eye>/` and the OCTA-500 ground truth under `OCTA500_ROOT`
+(see "Requirements and data" above); none of these are in the repository.
+
+## Licence
+
+The code is released under the MIT License (`LICENSE`). The committed boundary values, tables and figures are derived from the
+OCTA-500 dataset and from OCTExplorer output; use them under the terms of OCTA-500 (cite the paper below) and of The University of
+Iowa Research Foundation. Neither the OCTA-500 images nor the IOWA software are included.
+
 ## Acknowledgement and references
 
 The Iowa Reference Algorithms and OCTExplorer were provided by The University of Iowa Research Foundation. We acknowledge the
@@ -188,4 +267,4 @@ tomography angiography study. arXiv:2012.07261 (v3), 2022.
 
 ## Author
 
-Priyanshu Kapoor, IIT Delhi
+Priyanshu Kapoor, IIT Delhi. Built with Claude Code.
