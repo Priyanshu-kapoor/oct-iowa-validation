@@ -1,0 +1,8 @@
+# Clean-clone demo (demo/reproduce_scores.py) needs only numpy and scipy.
+numpy>=2.0
+scipy>=1.13
+# Full pipeline (figures, outline images, Word reports); results were made with
+# numpy 2.3.1, scipy 1.16.0, matplotlib 3.10.6, opencv-python 5.0.0.93, python-docx 1.2.0
+matplotlib>=3.8
+opencv-python>=4.9
+python-docx>=1.1

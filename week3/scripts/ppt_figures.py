@@ -9,6 +9,7 @@ same as week-2 scoring (w2tables.thickness_run).
 Writes week3\tables\pairwise_thickness_error.csv, week3\tables\ppt_numbers.csv and PNGs in week3\figures\ppt\.
 """
 import csv
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
-ROOT = Path(r"C:\octa500")
+ROOT = Path(os.environ.get("OCTA500_ROOT", r"C:\octa500"))   # set OCTA500_ROOT to use another project root
 sys.path.insert(0, str(ROOT / "week2" / "scripts"))
 import w2common as W  # noqa: E402
 
