@@ -8,6 +8,7 @@ that table (the 61-scan 10301 test, full volumes, chunks) are scored over all th
 Default configuration runs live in mhd\\, Cyst-configuration runs in mhd_cyst\\<eye>\\.
 """
 import csv
+import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import scipy.io as sio
 
-ROOT = Path(r"C:\octa500")
+ROOT = Path(os.environ.get("OCTA500_ROOT", r"C:\octa500"))   # set OCTA500_ROOT to use another project root
 GT_DIR = ROOT / "Label" / "GT_Layers"
 OCT_DIR = ROOT / "OCTA_3mm" / "OCT"
 MHD = ROOT / "mhd"
